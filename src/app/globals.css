@@ -1,0 +1,75 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #090D16;
+  --foreground: #F8FAFC;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbars for command centre */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B101D;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Glow effects */
+.glow-critical {
+  box-shadow: 0 0 20px -3px rgba(239, 68, 68, 0.35);
+}
+.glow-high {
+  box-shadow: 0 0 20px -3px rgba(249, 115, 22, 0.3);
+}
+.glow-cyan {
+  box-shadow: 0 0 20px -3px rgba(6, 182, 212, 0.25);
+}
+
+/* Leaflet Dark Mode Map Overrides */
+.leaflet-container {
+  background: #090D16 !important;
+  font-family: inherit;
+}
+
+.leaflet-tile {
+  filter: brightness(0.8) invert(1) contrast(3) hue-rotate(200deg) saturate(0.35);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #0F1626 !important;
+  color: #F8FAFC !important;
+  border: 1px solid #1E293B;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-popup-tip {
+  background: #0F1626 !important;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(11, 16, 29, 0.85) !important;
+  color: #94A3B8 !important;
+  font-size: 10px !important;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: #38BDF8 !important;
+}

@@ -1,0 +1,92 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String          @id @default(uuid())
+  email     String?         @unique
+  fullName  String?
+  role      String          @default("citizen") // citizen | municipal_admin | emergency
+  phone     String?
+  reports   CitizenReport[]
+  createdAt DateTime        @default(now())
+}
+
+model IncidentCluster {
+  id                  String                 @id @default(uuid())
+  clusterCode         String                 @unique // e.g. "CS-1042"
+  title               String
+  category            String                 // pothole | waterlogging | accident | streetlight | transport | tree | blockage | other
+  severity            String                 @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  status              String                 @default("REPORTED") // REPORTED | VERIFIED | ASSIGNED | RESOLVED
+  latitude            Float
+  longitude           Float
+  addressText         String?
+  citizenCount        Int                    @default(1)
+  assignedDepartment  String?                // BBMP Road Infrastructure | BESCOM | Traffic Police | Disaster Management
+  firstReportedAt     DateTime               @default(now())
+  latestReportedAt    DateTime               @default(now())
+  resolvedAt          DateTime?
+  reports             CitizenReport[]
+  escalations         EscalationLog[]
+  sourceRelationships IncidentRelationship[] @relation("SourceCluster")
+  targetRelationships IncidentRelationship[] @relation("TargetCluster")
+}
+
+model CitizenReport {
+  id              String            @id @default(uuid())
+  referenceNumber String            @unique // e.g. "CS-REP-8941"
+  clusterId       String?
+  cluster         IncidentCluster?  @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+  userId          String?
+  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category        String
+  description     String
+  latitude        Float
+  longitude       Float
+  addressText     String?
+  confidenceScore Float             @default(1.0)
+  status          String            @default("MERGED") // PENDING | MERGED | REJECTED
+  submittedAt     DateTime          @default(now())
+  media           MediaAttachment[]
+}
+
+model MediaAttachment {
+  id         String        @id @default(uuid())
+  reportId   String
+  report     CitizenReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  mediaType  String        // IMAGE | VIDEO
+  url        String        // Local disk path (/uploads/...) or data URL
+  fileName   String?
+  fileSize   Int?
+  mimeType   String?
+  aiTags     String?       // JSON string of detected attributes
+  uploadedAt DateTime      @default(now())
+}
+
+model IncidentRelationship {
+  id              String          @id @default(uuid())
+  sourceClusterId String
+  sourceCluster   IncidentCluster @relation("SourceCluster", fields: [sourceClusterId], references: [id], onDelete: Cascade)
+  targetClusterId String
+  targetCluster   IncidentCluster @relation("TargetCluster", fields: [targetClusterId], references: [id], onDelete: Cascade)
+  relationType    String          // CAUSED_BY | EXACERBATED_BY | PROXIMATE_TO
+  confidenceScore Float           @default(0.85)
+  rationale       String?
+  detectedAt      DateTime        @default(now())
+}
+
+model EscalationLog {
+  id               String          @id @default(uuid())
+  clusterId        String
+  cluster          IncidentCluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  previousSeverity String
+  newSeverity      String
+  triggerReason    String          // AI_MULTIMODAL | CITIZEN_VELOCITY | SLA_TIMEOUT | MANUAL_OVERRIDE
+  escalatedAt      DateTime        @default(now())
+}
